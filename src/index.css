@@ -1,0 +1,286 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --target-size: 24px;
+
+  /* Light palette - crisp cybersecurity studio canvas */
+  --bg-canvas-light: #f8fafd;
+  --bg-surface-light: #eef3fa;
+  --bg-subtle-light: #e7eef8;
+  --bg-subtle-hover-light: #dce6f5;
+  --bg-elevated-light: #ffffff;
+  --bg-header-light: rgba(248, 250, 253, 0.86);
+
+  --text-ink-light: #0b192c;
+  --text-body-light: #3d4b63;
+  --text-muted-light: #5f6d85;
+
+  --border-hairline-light: #dde6f2;
+  --border-strong-light: #c8d5e8;
+
+  --brand-light: #0077d4;
+  --brand-hover-light: #005fab;
+  --brand-badge-bg-light: rgba(0, 151, 246, 0.1);
+  --brand-badge-border-light: rgba(0, 151, 246, 0.28);
+  --brand-badge-text-light: #005ea8;
+
+  --danger-bg-light: #fef1f1;
+  --danger-text-light: #b91c1c;
+  --danger-border-light: #fecaca;
+
+  --ok-bg-light: #ecfdf3;
+  --ok-text-light: #047857;
+  --ok-border-light: #a7f3d0;
+
+  --grid-line-light: rgba(11, 25, 44, 0.045);
+  --glow-a-light: rgba(0, 151, 246, 0.14);
+  --glow-b-light: rgba(0, 101, 196, 0.11);
+
+  --scrollbar-track-light: #edf2f8;
+  --scrollbar-thumb-light: #93a3bc;
+
+  /* Dark palette - deep obsidian SOC canvas */
+  --bg-canvas-dark: #070d19;
+  --bg-surface-dark: #0d1628;
+  --bg-subtle-dark: #142038;
+  --bg-subtle-hover-dark: #1b2b4a;
+  --bg-elevated-dark: #0f1a2e;
+  --bg-header-dark: rgba(7, 13, 25, 0.84);
+
+  --text-ink-dark: #f4f7fc;
+  --text-body-dark: #b3c0d8;
+  --text-muted-dark: #8595b3;
+
+  --border-hairline-dark: #1d2c48;
+  --border-strong-dark: #2a3e63;
+
+  --brand-dark: #0097f6;
+  --brand-hover-dark: #38b2ff;
+  --brand-badge-bg-dark: rgba(0, 151, 246, 0.16);
+  --brand-badge-border-dark: rgba(0, 182, 249, 0.36);
+  --brand-badge-text-dark: #6fcbfb;
+
+  --danger-bg-dark: rgba(239, 68, 68, 0.15);
+  --danger-text-dark: #fca5a5;
+  --danger-border-dark: rgba(239, 68, 68, 0.35);
+
+  --ok-bg-dark: rgba(16, 185, 129, 0.14);
+  --ok-text-dark: #6ee7b7;
+  --ok-border-dark: rgba(16, 185, 129, 0.32);
+
+  --grid-line-dark: rgba(255, 255, 255, 0.04);
+  --glow-a-dark: rgba(0, 151, 246, 0.2);
+  --glow-b-dark: rgba(0, 101, 196, 0.16);
+
+  --scrollbar-track-dark: #0d1628;
+  --scrollbar-thumb-dark: #586987;
+
+  /* Fallbacks for older browsers without light-dark() */
+  --bg-canvas: var(--bg-canvas-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-subtle: var(--bg-subtle-light);
+  --bg-subtle-hover: var(--bg-subtle-hover-light);
+  --bg-elevated: var(--bg-elevated-light);
+  --bg-header: var(--bg-header-light);
+  --text-ink: var(--text-ink-light);
+  --text-body: var(--text-body-light);
+  --text-muted: var(--text-muted-light);
+  --border-hairline: var(--border-hairline-light);
+  --border-strong: var(--border-strong-light);
+  --brand: var(--brand-light);
+  --brand-hover: var(--brand-hover-light);
+  --brand-badge-bg: var(--brand-badge-bg-light);
+  --brand-badge-border: var(--brand-badge-border-light);
+  --brand-badge-text: var(--brand-badge-text-light);
+  --danger-bg: var(--danger-bg-light);
+  --danger-text: var(--danger-text-light);
+  --danger-border: var(--danger-border-light);
+  --ok-bg: var(--ok-bg-light);
+  --ok-text: var(--ok-text-light);
+  --ok-border: var(--ok-border-light);
+  --grid-line: var(--grid-line-light);
+  --glow-a: var(--glow-a-light);
+  --glow-b: var(--glow-b-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg-canvas: var(--bg-canvas-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --bg-subtle: var(--bg-subtle-dark);
+    --bg-subtle-hover: var(--bg-subtle-hover-dark);
+    --bg-elevated: var(--bg-elevated-dark);
+    --bg-header: var(--bg-header-dark);
+    --text-ink: var(--text-ink-dark);
+    --text-body: var(--text-body-dark);
+    --text-muted: var(--text-muted-dark);
+    --border-hairline: var(--border-hairline-dark);
+    --border-strong: var(--border-strong-dark);
+    --brand: var(--brand-dark);
+    --brand-hover: var(--brand-hover-dark);
+    --brand-badge-bg: var(--brand-badge-bg-dark);
+    --brand-badge-border: var(--brand-badge-border-dark);
+    --brand-badge-text: var(--brand-badge-text-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --danger-text: var(--danger-text-dark);
+    --danger-border: var(--danger-border-dark);
+    --ok-bg: var(--ok-bg-dark);
+    --ok-text: var(--ok-text-dark);
+    --ok-border: var(--ok-border-dark);
+    --grid-line: var(--grid-line-dark);
+    --glow-a: var(--glow-a-dark);
+    --glow-b: var(--glow-b-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+    --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
+    --bg-subtle-hover: light-dark(var(--bg-subtle-hover-light), var(--bg-subtle-hover-dark));
+    --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+    --bg-header: light-dark(var(--bg-header-light), var(--bg-header-dark));
+    --text-ink: light-dark(var(--text-ink-light), var(--text-ink-dark));
+    --text-body: light-dark(var(--text-body-light), var(--text-body-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --brand: light-dark(var(--brand-light), var(--brand-dark));
+    --brand-hover: light-dark(var(--brand-hover-light), var(--brand-hover-dark));
+    --brand-badge-bg: light-dark(var(--brand-badge-bg-light), var(--brand-badge-bg-dark));
+    --brand-badge-border: light-dark(var(--brand-badge-border-light), var(--brand-badge-border-dark));
+    --brand-badge-text: light-dark(var(--brand-badge-text-light), var(--brand-badge-text-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --danger-text: light-dark(var(--danger-text-light), var(--danger-text-dark));
+    --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+    --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+    --ok-text: light-dark(var(--ok-text-light), var(--ok-text-dark));
+    --ok-border: light-dark(var(--ok-border-light), var(--ok-border-dark));
+    --grid-line: light-dark(var(--grid-line-light), var(--grid-line-dark));
+    --glow-a: light-dark(var(--glow-a-light), var(--glow-a-dark));
+    --glow-b: light-dark(var(--glow-b-light), var(--glow-b-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--brand);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  :root::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+  :root::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+}
+
+.heading-balance {
+  text-wrap: balance;
+}
+
+.copy-pretty {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.watcher-backdrop {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 15% -5%, var(--glow-a), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 88% 8%, var(--glow-b), transparent 62%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}
+
+.watcher-pedestal {
+  background: linear-gradient(
+    180deg,
+    light-dark(rgba(255, 255, 255, 0.85), rgba(15, 26, 46, 0.84)) 0%,
+    light-dark(rgba(238, 243, 250, 0.94), rgba(10, 18, 34, 0.96)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.08)),
+    0 24px 64px -24px light-dark(rgba(11, 25, 44, 0.14), rgba(0, 0, 0, 0.65));
+}
+
+.scroll-progress-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  z-index: 60;
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #0097f6, #6fcbfb);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress-bar {
+      animation: watcher-scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes watcher-scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
