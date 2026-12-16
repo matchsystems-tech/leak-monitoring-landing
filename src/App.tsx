@@ -205,14 +205,14 @@ export default function App() {
       <div aria-hidden="true" className="scroll-progress-bar" />
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-1.5 px-3 sm:h-[72px] sm:gap-3 sm:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-1 px-2.5 sm:h-[72px] sm:gap-3 sm:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           <a
             href="#top"
-            className="inline-flex min-w-0 items-center gap-2 text-left sm:gap-2.5 xl:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+            className="inline-flex min-w-0 items-center gap-1.5 text-left sm:gap-2.5 xl:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
           >
-            <MatchSystemsMark className="h-8 w-8 shrink-0 rounded-xl shadow-sm sm:h-9 sm:w-9" />
+            <MatchSystemsMark className="h-7 w-7 shrink-0 rounded-lg shadow-sm sm:h-9 sm:w-9 sm:rounded-xl" />
             <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <span className="truncate text-sm font-bold tracking-tight text-[var(--text-ink)] sm:text-base">
+              <span className="truncate text-[13px] font-bold tracking-tight text-[var(--text-ink)] sm:text-base">
                 MatchSystems
               </span>
               <span className="hidden rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--brand-badge-text)] uppercase min-[440px]:inline-flex sm:px-2 sm:text-[11px]">
@@ -254,7 +254,7 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:justify-self-end">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2 xl:justify-self-end">
             <div ref={langWrapRef} className="relative">
               <button
                 ref={langTriggerRef}
@@ -266,7 +266,7 @@ export default function App() {
                 aria-label={t.langGroupAriaLabel}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
                 onKeyDown={handleLangTriggerKeyDown}
-                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:px-3.5 ${
+                className={`inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border px-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-xs ${
                   langMenuOpen
                     ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-ink)] shadow-xs'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-ink)] hover:bg-[var(--bg-subtle-hover)]'
@@ -341,7 +341,7 @@ export default function App() {
 
             <a
               href={PORTAL_URL}
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:gap-1.5 sm:px-5 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-[var(--brand)] px-2.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:gap-1.5 sm:px-5 sm:text-sm"
             >
               <span className="sm:hidden">{t.headerCtaMobile}</span>
               <span className="hidden sm:inline">{t.headerCtaDesktop}</span>
