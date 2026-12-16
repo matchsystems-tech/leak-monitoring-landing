@@ -307,7 +307,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
         {
           step: 'Step 02',
-          title: 'Continuous Discovery & Triage',
+          title: 'Continuous Discovery & Verification',
           desc: 'Automated crawlers inspect live lookalike sites, Telegram accounts, and leak feeds, capturing evidence and scoring malice without spamming your team.',
         },
         {
