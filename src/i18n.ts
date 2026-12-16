@@ -1,5 +1,12 @@
 export type Lang = 'en' | 'ru';
 
+export const LANG_LABELS: Record<Lang, string> = {
+  en: 'English',
+  ru: 'Russian',
+};
+
+export const LANG_ORDER: readonly Lang[] = ['en', 'ru'];
+
 export type NotificationTabId = 'alerts' | 'weekly' | 'monthly' | 'portal';
 
 const LANG_KEY = 'watcher-lang';
@@ -257,7 +264,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           step: 'Step 03',
           title: 'Instant Alerts & Reports',
-          desc: 'Bind your SOC Telegram group or email in one click from the portal to receive instant alerts, Monday digests, and monthly executive PDFs.',
+          desc: 'Bind your team Telegram group or email in one click from the portal to receive instant alerts, Monday digests, and monthly executive PDFs.',
         },
       ],
     },
@@ -337,7 +344,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           previewTitle: 'Notifications · watcher.matchsystems.tech',
           previewLines: [
             'Critical Alerts: Enabled   |   Weekly Digest: Enabled',
-            'Connected Chats: Security SOC Group (Active)',
+            'Connected Chats: Security Team Group (Active)',
             'Bot Connect Link: One-click authorization via Telegram',
           ],
         },
@@ -410,7 +417,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     },
     metrics: [
       {
-        value: 'В реальном времени',
+        value: 'Онлайн 24/7',
         label: 'Поток Certificate Transparency и мониторинг похожих доменов',
       },
       {
@@ -474,7 +481,7 @@ export const COPY: Record<Lang, LandingCopy> = {
       ],
     },
     alertsSection: {
-      title: 'Уведомления, сводки и управление в личном кабинете',
+      title: 'Алерты, сводки и управление в веб-панели',
       subtitle:
         'Каждая команда самостоятельно настраивает каналы доставки, расписание и формат отчетности в единой панели.',
       tabListAriaLabel: 'Режимы уведомлений',
@@ -549,7 +556,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           previewTitle: 'Уведомления · watcher.matchsystems.tech',
           previewLines: [
             'Срочные алерты: Включены   |   Сводка за неделю: Включена',
-            'Чаты: Security SOC Group (Активен)',
+            'Чаты: Группа команды безопасности (Активен)',
             'Привязка бота: Авторизация в Telegram за 1 клик',
           ],
         },

@@ -2,7 +2,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Eye,
   FileText,
   Globe,
@@ -16,12 +18,14 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import {
   COPY,
   dismissRussianPrompt,
   getStoredLang,
+  LANG_LABELS,
+  LANG_ORDER,
   type Lang,
   type NotificationTabId,
   saveStoredLang,
@@ -74,8 +78,14 @@ export default function App() {
   const [schemePref, setSchemePref] = useState<ColorSchemePreference>(() => getStoredScheme());
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
   const [lang, setLang] = useState<Lang>(() => getStoredLang() ?? 'en');
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [showRuPrompt, setShowRuPrompt] = useState<boolean>(() => shouldSuggestRussian());
   const [activeTab, setActiveTab] = useState<NotificationTabId>('alerts');
+
+  const langWrapRef = useRef<HTMLDivElement>(null);
+  const langTriggerRef = useRef<HTMLButtonElement>(null);
+  const langItemRefs = useRef<Record<Lang, HTMLButtonElement | null>>({ en: null, ru: null });
+  const pendingFocusLangRef = useRef<Lang | null>(null);
 
   const resolvedTheme = resolveTheme(schemePref, systemTheme);
   const t = COPY[lang];
@@ -121,6 +131,76 @@ export default function App() {
     setLang(next);
     saveStoredLang(next);
     setShowRuPrompt(false);
+    setLangMenuOpen(false);
+  };
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+
+    if (pendingFocusLangRef.current) {
+      const target = langItemRefs.current[pendingFocusLangRef.current];
+      pendingFocusLangRef.current = null;
+      requestAnimationFrame(() => target?.focus());
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (langWrapRef.current && !langWrapRef.current.contains(event.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (langWrapRef.current && !langWrapRef.current.contains(event.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('focusin', onFocusIn);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('focusin', onFocusIn);
+    };
+  }, [langMenuOpen]);
+
+  const handleLangTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const targetLang = event.key === 'ArrowUp' ? LANG_ORDER[LANG_ORDER.length - 1] : LANG_ORDER[0];
+      if (!langMenuOpen) {
+        pendingFocusLangRef.current = targetLang;
+        setLangMenuOpen(true);
+      } else {
+        langItemRefs.current[targetLang]?.focus();
+      }
+    } else if (event.key === 'Escape' && langMenuOpen) {
+      event.preventDefault();
+      setLangMenuOpen(false);
+    }
+  };
+
+  const handleLangMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const activeEl = document.activeElement as HTMLButtonElement | null;
+    const currentIndex = LANG_ORDER.findIndex((code) => langItemRefs.current[code] === activeEl);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setLangMenuOpen(false);
+      langTriggerRef.current?.focus();
+    } else if (event.key === 'Tab') {
+      setLangMenuOpen(false);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const nextIndex = (currentIndex + 1 + LANG_ORDER.length) % LANG_ORDER.length;
+      langItemRefs.current[LANG_ORDER[nextIndex]]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prevIndex = (currentIndex - 1 + LANG_ORDER.length) % LANG_ORDER.length;
+      langItemRefs.current[LANG_ORDER[prevIndex]]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      langItemRefs.current[LANG_ORDER[0]]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      langItemRefs.current[LANG_ORDER[LANG_ORDER.length - 1]]?.focus();
+    }
   };
 
   const handleDismissPrompt = () => {
@@ -160,17 +240,17 @@ export default function App() {
       ) : null}
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-1.5 px-3 sm:h-[72px] sm:gap-3 sm:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           <a
             href="#top"
-            className="inline-flex min-w-0 items-center gap-2 text-left sm:gap-2.5 lg:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+            className="inline-flex min-w-0 items-center gap-2 text-left sm:gap-2.5 xl:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
           >
             <MatchSystemsMark className="h-8 w-8 shrink-0 rounded-xl shadow-sm sm:h-9 sm:w-9" />
             <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <span className="truncate text-sm font-bold tracking-tight text-[var(--text-ink)] sm:text-base">
                 MatchSystems
               </span>
-              <span className="rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--brand-badge-text)] uppercase sm:px-2 sm:text-[11px]">
+              <span className="hidden rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--brand-badge-text)] uppercase min-[440px]:inline-flex sm:px-2 sm:text-[11px]">
                 Watcher
               </span>
             </span>
@@ -178,23 +258,23 @@ export default function App() {
 
           <nav
             aria-label={t.navAriaLabel}
-            className="hidden h-10 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-xs lg:flex lg:justify-self-center"
+            className="hidden h-10 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-xs xl:flex xl:justify-self-center"
           >
             <a
               href="#capabilities"
-              className="inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
+              className="watcher-nav-link inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
               {t.nav.capabilities}
             </a>
             <a
               href="#workflow"
-              className="inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
+              className="watcher-nav-link inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
               {t.nav.workflow}
             </a>
             <a
               href="#alerts"
-              className="inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
+              className="watcher-nav-link inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
               {t.nav.alerts}
             </a>
@@ -202,37 +282,82 @@ export default function App() {
               href={MAIN_SITE_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
+              className="watcher-nav-link inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
               <span>{t.nav.brandSite}</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:justify-self-end">
-            <div
-              role="group"
-              aria-label={t.langGroupAriaLabel}
-              className="inline-flex h-9 items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 text-[11px] font-bold sm:h-10 sm:text-xs"
-            >
-              {(['en', 'ru'] as const).map((code) => {
-                const active = lang === code;
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => selectLang(code)}
-                    className={`h-7 cursor-pointer rounded-full px-2 uppercase transition-colors sm:h-8 sm:px-2.5 ${
-                      active
-                        ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] shadow-xs'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
-                    }`}
-                  >
-                    {code}
-                  </button>
-                );
-              })}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:justify-self-end">
+            <div ref={langWrapRef} className="relative">
+              <button
+                ref={langTriggerRef}
+                id="lang-menu-trigger"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={langMenuOpen}
+                aria-controls="lang-menu-popup"
+                aria-label={t.langGroupAriaLabel}
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                onKeyDown={handleLangTriggerKeyDown}
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:px-3.5 ${
+                  langMenuOpen
+                    ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-ink)] shadow-xs'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-ink)] hover:bg-[var(--bg-subtle-hover)]'
+                }`}
+              >
+                <Globe
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:h-4 sm:w-4"
+                  aria-hidden="true"
+                />
+                <span>{LANG_LABELS[lang]}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                    langMenuOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {langMenuOpen ? (
+                <div
+                  id="lang-menu-popup"
+                  role="menu"
+                  aria-labelledby="lang-menu-trigger"
+                  onKeyDown={handleLangMenuKeyDown}
+                  className="absolute right-0 top-[calc(100%+0.4rem)] z-50 min-w-[148px] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1.5 shadow-lg"
+                >
+                  {LANG_ORDER.map((code) => {
+                    const active = lang === code;
+                    return (
+                      <button
+                        key={code}
+                        ref={(el) => {
+                          langItemRefs.current[code] = el;
+                        }}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          selectLang(code);
+                          langTriggerRef.current?.focus();
+                        }}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand)] sm:text-[13px] ${
+                          active
+                            ? 'bg-[var(--brand-badge-bg)] text-[var(--brand-badge-text)]'
+                            : 'text-[var(--text-body)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]'
+                        }`}
+                      >
+                        <span>{LANG_LABELS[code]}</span>
+                        {active ? (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
             <button
@@ -270,11 +395,11 @@ export default function App() {
               <span>{t.hero.badge}</span>
             </div>
 
-            <h1 className="heading-balance text-[28px] leading-[1.15] font-extrabold tracking-tight text-[var(--text-ink)] sm:text-5xl sm:leading-[1.1]">
+            <h1 className="watcher-h1 heading-balance text-[28px] leading-[1.15] font-extrabold tracking-tight text-[var(--text-ink)] sm:text-5xl sm:leading-[1.1]">
               {t.hero.title}
             </h1>
 
-            <p className="copy-pretty mx-auto mt-5 max-w-2xl text-sm text-[var(--text-body)] sm:text-lg">
+            <p className="watcher-hero-lead copy-pretty mx-auto mt-5 max-w-2xl text-sm text-[var(--text-body)] sm:text-lg">
               {t.hero.subtitle}
             </p>
 
@@ -397,7 +522,7 @@ export default function App() {
                 key={m.value}
                 className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-5 py-4"
               >
-                <div className="tabular-nums text-xl font-extrabold tracking-tight text-[var(--text-ink)]">
+                <div className="watcher-metric-value tabular-nums text-xl font-extrabold tracking-tight text-[var(--text-ink)]">
                   {m.value}
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--text-body)]">{m.label}</p>
@@ -409,7 +534,7 @@ export default function App() {
         {/* Capabilities */}
         <section id="capabilities" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
           <div className="max-w-2xl">
-            <h2 className="heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
+            <h2 className="watcher-h2 heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
               {t.capabilitiesSection.title}
             </h2>
             <p className="copy-pretty mt-3 text-sm text-[var(--text-body)] sm:text-base">
@@ -428,7 +553,7 @@ export default function App() {
                   <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] text-[var(--brand)]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="text-base font-bold text-[var(--text-ink)]">{item.title}</h3>
+                  <h3 className="watcher-h3 text-base font-bold text-[var(--text-ink)]">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">{item.desc}</p>
                 </article>
               );
@@ -439,7 +564,7 @@ export default function App() {
         {/* Workflow */}
         <section id="workflow" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
           <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10">
-            <h2 className="heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
+            <h2 className="watcher-h2 heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
               {t.workflowSection.title}
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -448,7 +573,7 @@ export default function App() {
                   <div className="tabular-nums text-xs font-bold tracking-wider text-[var(--brand)] uppercase">
                     {s.step}
                   </div>
-                  <h3 className="mt-2 text-base font-bold text-[var(--text-ink)]">{s.title}</h3>
+                  <h3 className="watcher-h3 mt-2 text-base font-bold text-[var(--text-ink)]">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">{s.desc}</p>
                 </div>
               ))}
@@ -460,7 +585,7 @@ export default function App() {
         <section id="alerts" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <h2 className="heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
+              <h2 className="watcher-h2 heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
                 {t.alertsSection.title}
               </h2>
               <p className="copy-pretty mt-3 text-sm text-[var(--text-body)] sm:text-base">

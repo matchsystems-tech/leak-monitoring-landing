@@ -231,6 +231,54 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Optical parity for Russian display headings, nav pills, and metric numbers */
+html:lang(ru) .watcher-h1 {
+  font-size: 1.625rem;
+  line-height: 1.16;
+  letter-spacing: -0.026em;
+}
+
+html:lang(ru) .watcher-h2 {
+  font-size: 1.375rem;
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+}
+
+html:lang(ru) .watcher-h3 {
+  font-size: 0.95rem;
+  letter-spacing: -0.014em;
+}
+
+html:lang(ru) .watcher-hero-lead {
+  font-size: 0.85rem;
+}
+
+html:lang(ru) .watcher-nav-link {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+html:lang(ru) .watcher-metric-value {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 640px) {
+  html:lang(ru) .watcher-h1 {
+    font-size: 2.75rem;
+    line-height: 1.12;
+  }
+
+  html:lang(ru) .watcher-h2 {
+    font-size: 1.72rem;
+    line-height: 1.2;
+  }
+
+  html:lang(ru) .watcher-hero-lead {
+    font-size: 1.0625rem;
+  }
+}
+
 .watcher-backdrop {
   background-image:
     radial-gradient(ellipse 70% 50% at 15% -5%, var(--glow-a), transparent 65%),
