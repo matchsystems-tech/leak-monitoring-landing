@@ -157,7 +157,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     langGroupAriaLabel: 'Interface language',
     nav: {
       capabilities: 'Capabilities',
-      workflow: 'Workflow',
+      workflow: 'How It Works',
       alerts: 'Alerts & Reports',
       brandSite: 'MatchSystems',
     },
@@ -213,7 +213,7 @@ export const COPY: Record<Lang, LandingCopy> = {
       },
       {
         value: 'Multi-axis',
-        label: 'Websites, Telegram entities, darknet feeds, and stealer logs',
+        label: 'Websites, Telegram profiles and bots, darknet feeds, and stealer logs',
       },
       {
         value: '< 1 min',
@@ -253,7 +253,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     },
     advantageSection: {
       badge: 'Full-Cycle Protection Advantage',
-      title: 'Beyond monitoring: takedown, AML wallet markup, and asset freeze',
+      title: 'Beyond monitoring: takedown, AML wallet attribution, and asset freeze',
       subtitle:
         'Many vendors alert on lookalikes or file search-engine warnings, and a few handle registrar takedowns. MatchSystems closes the entire financial attack loop under one roof - from detection and infrastructure removal to KYT wallet attribution and stolen-asset freeze.',
       tiers: [
@@ -269,15 +269,15 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
         {
           tag: 'MatchSystems Full Cycle',
-          title: 'Monitoring + Takedown + AML Markup + Freeze',
-          desc: 'Takes down malicious domains and Telegram fakes, tags extracted scammer wallets in the MatchSystems AML/KYT graph, and escalates to exchange and issuer asset freezes.',
+          title: 'Monitoring + Takedown + AML Attribution + Freeze',
+          desc: 'Takes down phishing domains and Telegram impersonators, immediately tags attacker wallets in the MatchSystems AML/KYT graph, and escalates to exchange and issuer asset freezes.',
           highlighted: true,
         },
       ],
       stages: [
         {
           step: '01',
-          title: 'Detect 24/7',
+          title: '24/7 Monitoring',
           desc: 'Phishing clones, fake Telegram support, drainers, and leaked credentials verified without false noise.',
         },
         {
@@ -322,7 +322,7 @@ export const COPY: Record<Lang, LandingCopy> = {
       subtitle:
         'Every team chooses exact notification channels, schedules, and report formats from a single dashboard.',
       tabListAriaLabel: 'Notification modes',
-      sampleOutput: 'Sample Output',
+      sampleOutput: 'Sample Notification',
       cta: 'Go to Watcher Portal',
       tabs: {
         alerts: {
@@ -386,7 +386,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           summary:
             'Sign in to manage official domains, trusted Telegram handles, team access, and notification routing without memorizing bot commands.',
           bullets: [
-            '1-click group invite link binds @matchsystems_watcher_bot cleanly',
+            'One-time invite link adds @matchsystems_watcher_bot to your group chat - no token entry needed',
             'Independent toggles for alerts, weekly summaries, and email delivery',
             'Isolated artifact viewer for safe inspection of phishing clones',
           ],
