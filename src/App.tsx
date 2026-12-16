@@ -526,6 +526,80 @@ export default function App() {
           </div>
         </section>
 
+        {/* Full-Cycle Advantage */}
+        <section id="advantage" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
+          <div className="watcher-pedestal rounded-3xl border border-[var(--brand-badge-border)] p-5 sm:p-8 lg:p-10">
+            <div className="max-w-3xl">
+              <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-3 py-1 text-xs font-semibold text-[var(--brand-badge-text)]">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t.advantageSection.badge}</span>
+              </div>
+              <h2 className="watcher-h2 heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
+                {t.advantageSection.title}
+              </h2>
+              <p className="copy-pretty mt-3 text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
+                {t.advantageSection.subtitle}
+              </p>
+            </div>
+
+            <div className="mt-8 grid gap-4 lg:grid-cols-3">
+              {t.advantageSection.tiers.map((tier) => (
+                <article
+                  key={tier.title}
+                  className={
+                    tier.highlighted
+                      ? 'flex flex-col justify-between rounded-2xl border border-[var(--brand)] bg-[var(--bg-elevated)] p-6 shadow-sm ring-1 ring-[var(--brand)]/30'
+                      : 'flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]/85 p-6'
+                  }
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={
+                          tier.highlighted
+                            ? 'inline-flex items-center rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--brand-badge-text)]'
+                            : 'inline-flex items-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]'
+                        }
+                      >
+                        {tier.tag}
+                      </span>
+                      {tier.highlighted ? (
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-[var(--brand)]"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </div>
+                    <h3 className="watcher-h3 mt-4 text-base font-bold text-[var(--text-ink)]">
+                      {tier.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">
+                      {tier.desc}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-6 grid gap-3 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-2 lg:grid-cols-4">
+              {t.advantageSection.stages.map((stage) => (
+                <div
+                  key={stage.step}
+                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4"
+                >
+                  <div className="tabular-nums text-xs font-extrabold tracking-wider text-[var(--brand)]">
+                    {stage.step}
+                  </div>
+                  <div className="mt-1.5 text-sm font-bold text-[var(--text-ink)]">{stage.title}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-body)]">
+                    {stage.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Workflow */}
         <section id="workflow" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
           <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10">

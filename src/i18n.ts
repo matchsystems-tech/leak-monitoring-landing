@@ -100,6 +100,22 @@ export interface LandingCopy {
       desc: string;
     }[];
   };
+  advantageSection: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    tiers: readonly {
+      tag: string;
+      title: string;
+      desc: string;
+      highlighted?: boolean;
+    }[];
+    stages: readonly {
+      step: string;
+      title: string;
+      desc: string;
+    }[];
+  };
   workflowSection: {
     title: string;
     steps: readonly {
@@ -232,6 +248,52 @@ export const COPY: Record<Lang, LandingCopy> = {
           id: 'takedown',
           title: 'Evidence Locker & Takedown Tracking',
           desc: 'Preserves screenshots and isolated HTML snapshots for registrar abuse reports and tracks resolution across active threat queues.',
+        },
+      ],
+    },
+    advantageSection: {
+      badge: 'Full-Cycle Protection Advantage',
+      title: 'Beyond monitoring: takedown, AML wallet markup, and asset freeze',
+      subtitle:
+        'Many vendors alert on lookalikes or file search-engine warnings, and a few handle registrar takedowns. MatchSystems closes the entire financial attack loop under one roof - from detection and infrastructure removal to KYT wallet attribution and stolen-asset freeze.',
+      tiers: [
+        {
+          tag: 'Market Baseline',
+          title: 'Monitoring Only',
+          desc: 'Detects clones or files browser search warnings while phishing domains, fake bots, and attacker wallets keep operating.',
+        },
+        {
+          tag: 'Partial Protection',
+          title: 'Monitoring + Takedown',
+          desc: 'Submits registrar and platform abuse reports, but loses visibility as soon as stolen crypto moves on-chain.',
+        },
+        {
+          tag: 'MatchSystems Full Cycle',
+          title: 'Monitoring + Takedown + AML Markup + Freeze',
+          desc: 'Takes down malicious domains and Telegram fakes, tags extracted scammer wallets in the MatchSystems AML/KYT graph, and escalates to exchange and issuer asset freezes.',
+          highlighted: true,
+        },
+      ],
+      stages: [
+        {
+          step: '01',
+          title: 'Detect 24/7',
+          desc: 'Phishing clones, fake Telegram support, drainers, and leaked credentials verified without false noise.',
+        },
+        {
+          step: '02',
+          title: 'Infrastructure Takedown',
+          desc: 'DOM snapshots and screenshots packaged for registrar, hosting, and Telegram abuse removal.',
+        },
+        {
+          step: '03',
+          title: 'AML Wallet Attribution',
+          desc: 'Attacker and drainer addresses are flagged in the MatchSystems KYT compliance base for exchanges and VASPs.',
+        },
+        {
+          step: '04',
+          title: 'Investigation & Freeze',
+          desc: 'Direct escalation to MatchSystems Investigations to trace funds across chains and coordinate freezes.',
         },
       ],
     },
@@ -444,6 +506,52 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
       ],
     },
+    advantageSection: {
+      badge: 'Главное отличие MatchSystems',
+      title: 'Больше чем мониторинг: снос, AML-разметка кошельков и фриз',
+      subtitle:
+        'На рынке много сканеров мониторинга и жалоб в поисковую выдачу, значительно меньше команд с реальным сносом доменов, и практически нет решений полного цикла: мониторинг + снос инфраструктуры + AML-разметка кошельков + фриз украденных средств.',
+      tiers: [
+        {
+          tag: 'Базовый рынок',
+          title: 'Только мониторинг',
+          desc: 'Находит клоны или кидает жалобы в поисковую выдачу, пока сами домены, фейк-боты и кошельки мошенников продолжают сбор средств.',
+        },
+        {
+          tag: 'Частичная защита',
+          title: 'Мониторинг и снос',
+          desc: 'Добивается блокировки доменов и аккаунтов у регистраторов и площадок, но не контролирует движение украденной крипты.',
+        },
+        {
+          tag: 'Полный цикл MatchSystems',
+          title: 'Мониторинг + Снос + AML-разметка + Фриз',
+          desc: 'Сносит фишинговые домены и фейки в Telegram, сразу размечает кошельки атакующих в AML/KYT-графе MatchSystems и переводит кейс на блокировку и фриз активов.',
+          highlighted: true,
+        },
+      ],
+      stages: [
+        {
+          step: '01',
+          title: 'Мониторинг 24/7',
+          desc: 'Фишинговые клоны, фейки поддержки в Telegram, дрейнеры и утечки паролей без ложного шума.',
+        },
+        {
+          step: '02',
+          title: 'Реальный снос ресурса',
+          desc: 'Готовая доказательная база со скриншотами и HTML для блокировки через регистраторов, хостинги и Telegram.',
+        },
+        {
+          step: '03',
+          title: 'AML-разметка кошельков',
+          desc: 'Кошельки мошенников и дрейнеров сразу получают риск-метки в AML/KYT-базе MatchSystems для бирж и обменников.',
+        },
+        {
+          step: '04',
+          title: 'Расследование и фриз',
+          desc: 'Бесшовная передача в команду расследований MatchSystems для трассировки средств и координации заморозки.',
+        },
+      ],
+    },
     workflowSection: {
       title: 'Как устроены подключение и мониторинг',
       steps: [
@@ -477,9 +585,9 @@ export const COPY: Record<Lang, LandingCopy> = {
           badge: 'Мгновенно · Текст',
           title: 'Реакция сразу в момент подтверждения угрозы',
           summary:
-            'Мгновенные уведомления приходят только по подтвержденным атакам, чтобы команда ИБ реагировала на реальные инциденты, а не разгребала сырой поток.',
+            'Мгновенные уведомления приходят только по подтвержденным атакам, чтобы команда безопасности реагировала на реальные инциденты, а не разгребала сырой поток.',
           bullets: [
-            'Доставка в личный чат Telegram, групповой чат команды ИБ или на почту',
+            'Доставка в личный чат Telegram, групповой чат команды безопасности или на почту',
             'Безопасный предпросмотр индикатора и прямая ссылка на собранные улики',
             'Независимые переключатели для каждого канала прямо в веб-панели',
           ],
