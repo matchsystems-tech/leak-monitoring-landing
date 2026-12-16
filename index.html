@@ -10,6 +10,26 @@
         if (savedScheme === 'light' || savedScheme === 'dark') {
           document.querySelector('meta[name="color-scheme"]').content = savedScheme;
         }
+        var savedLang = localStorage.getItem('watcher-lang');
+        var resolvedLang = savedLang === 'en' || savedLang === 'ru' ? savedLang : null;
+        if (!resolvedLang) {
+          var navLangs =
+            navigator.languages && navigator.languages.length
+              ? navigator.languages
+              : [navigator.language];
+          for (var i = 0; i < navLangs.length; i++) {
+            var code = (navLangs[i] || '').toLowerCase();
+            if (code.indexOf('ru') === 0) {
+              resolvedLang = 'ru';
+              break;
+            }
+            if (code.indexOf('en') === 0) {
+              resolvedLang = 'en';
+              break;
+            }
+          }
+        }
+        document.documentElement.lang = resolvedLang || 'en';
       } catch (e) {}
     </script>
     <title>MatchSystems Watcher - External Brand Protection & Threat Intelligence</title>

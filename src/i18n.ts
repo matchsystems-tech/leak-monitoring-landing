@@ -10,7 +10,6 @@ export const LANG_ORDER: readonly Lang[] = ['en', 'ru'];
 export type NotificationTabId = 'alerts' | 'weekly' | 'monthly' | 'portal';
 
 const LANG_KEY = 'watcher-lang';
-const PROMPT_DISMISSED_KEY = 'watcher-lang-prompt-dismissed';
 
 export function getStoredLang(): Lang | null {
   if (typeof window === 'undefined') return null;
@@ -32,36 +31,27 @@ export function saveStoredLang(lang: Lang): void {
   }
 }
 
-export function shouldSuggestRussian(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (getStoredLang() !== null) return false;
-  try {
-    if (window.localStorage.getItem(PROMPT_DISMISSED_KEY) === '1') return false;
-  } catch {
-    // Ignore storage errors
-  }
+export function detectBrowserLang(): Lang | null {
+  if (typeof window === 'undefined') return null;
   const langs = window.navigator.languages?.length
     ? window.navigator.languages
     : [window.navigator.language];
-  return langs.some((item) => item?.toLowerCase().startsWith('ru'));
+  for (const item of langs) {
+    const lower = item?.toLowerCase() ?? '';
+    if (lower.startsWith('ru')) return 'ru';
+    if (lower.startsWith('en')) return 'en';
+  }
+  return null;
 }
 
-export function dismissRussianPrompt(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(PROMPT_DISMISSED_KEY, '1');
-  } catch {
-    // Ignore storage errors
-  }
+export function resolveInitialLang(): Lang {
+  return getStoredLang() ?? detectBrowserLang() ?? 'en';
 }
 
 export interface LandingCopy {
   docTitle: string;
   navAriaLabel: string;
   langGroupAriaLabel: string;
-  ruSuggestionText: string;
-  ruSuggestionSwitch: string;
-  ruSuggestionCloseLabel: string;
   nav: {
     capabilities: string;
     workflow: string;
@@ -149,9 +139,6 @@ export const COPY: Record<Lang, LandingCopy> = {
     docTitle: 'MatchSystems Watcher - External Brand Protection & Threat Intelligence',
     navAriaLabel: 'Primary navigation',
     langGroupAriaLabel: 'Interface language',
-    ruSuggestionText: 'Доступна версия страницы на русском языке',
-    ruSuggestionSwitch: 'Переключить на русский',
-    ruSuggestionCloseLabel: 'Dismiss Russian language suggestion',
     nav: {
       capabilities: 'Capabilities',
       workflow: 'Workflow',
@@ -361,9 +348,6 @@ export const COPY: Record<Lang, LandingCopy> = {
     docTitle: 'MatchSystems Watcher - Внешняя защита бренда, доменов и Telegram',
     navAriaLabel: 'Основная навигация',
     langGroupAriaLabel: 'Язык интерфейса',
-    ruSuggestionText: 'Доступна версия страницы на русском языке',
-    ruSuggestionSwitch: 'Переключить на русский',
-    ruSuggestionCloseLabel: 'Скрыть подсказку переключения языка',
     nav: {
       capabilities: 'Возможности',
       workflow: 'Как это работает',

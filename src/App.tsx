@@ -16,20 +16,18 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sun,
-  X,
 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import {
   COPY,
-  dismissRussianPrompt,
   getStoredLang,
   LANG_LABELS,
   LANG_ORDER,
   type Lang,
   type NotificationTabId,
+  resolveInitialLang,
   saveStoredLang,
-  shouldSuggestRussian,
 } from './i18n';
 import {
   applyColorScheme,
@@ -77,9 +75,8 @@ function MatchSystemsMark({ className = 'h-8 w-8' }: { className?: string }) {
 export default function App() {
   const [schemePref, setSchemePref] = useState<ColorSchemePreference>(() => getStoredScheme());
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
-  const [lang, setLang] = useState<Lang>(() => getStoredLang() ?? 'en');
+  const [lang, setLang] = useState<Lang>(() => resolveInitialLang());
   const [langMenuOpen, setLangMenuOpen] = useState(false);
-  const [showRuPrompt, setShowRuPrompt] = useState<boolean>(() => shouldSuggestRussian());
   const [activeTab, setActiveTab] = useState<NotificationTabId>('alerts');
 
   const langWrapRef = useRef<HTMLDivElement>(null);
@@ -111,7 +108,6 @@ export default function App() {
         const stored = getStoredLang();
         if (stored) {
           setLang(stored);
-          setShowRuPrompt(false);
         }
       }
     };
@@ -130,7 +126,6 @@ export default function App() {
   const selectLang = (next: Lang) => {
     setLang(next);
     saveStoredLang(next);
-    setShowRuPrompt(false);
     setLangMenuOpen(false);
   };
 
@@ -203,41 +198,11 @@ export default function App() {
     }
   };
 
-  const handleDismissPrompt = () => {
-    dismissRussianPrompt();
-    setShowRuPrompt(false);
-  };
-
   const tabData = t.alertsSection.tabs[activeTab];
 
   return (
     <div className="watcher-backdrop min-h-dvh text-[var(--text-ink)]">
       <div aria-hidden="true" className="scroll-progress-bar" />
-
-      {showRuPrompt ? (
-        <div className="border-b border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-4 py-2 text-xs text-[var(--text-ink)]">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-            <span className="font-medium text-[var(--brand-badge-text)]">
-              {t.ruSuggestionText}
-            </span>
-            <button
-              type="button"
-              onClick={() => selectLang('ru')}
-              className="cursor-pointer rounded-full bg-[var(--brand)] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[var(--brand-hover)]"
-            >
-              {t.ruSuggestionSwitch}
-            </button>
-            <button
-              type="button"
-              onClick={handleDismissPrompt}
-              aria-label={t.ruSuggestionCloseLabel}
-              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      ) : null}
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-1.5 px-3 sm:h-[72px] sm:gap-3 sm:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
