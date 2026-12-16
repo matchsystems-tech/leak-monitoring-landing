@@ -14,9 +14,19 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sun,
+  X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import {
+  COPY,
+  dismissRussianPrompt,
+  getStoredLang,
+  type Lang,
+  type NotificationTabId,
+  saveStoredLang,
+  shouldSuggestRussian,
+} from './i18n';
 import {
   applyColorScheme,
   type ColorSchemePreference,
@@ -30,7 +40,12 @@ import {
 const PORTAL_URL = 'https://watcher.matchsystems.tech';
 const MAIN_SITE_URL = 'https://matchsystems.com';
 
-type NotificationTabId = 'alerts' | 'weekly' | 'monthly' | 'portal';
+const CAPABILITY_ICONS = {
+  domains: Globe,
+  telegram: MessageSquareWarning,
+  credentials: KeyRound,
+  takedown: Lock,
+} as const;
 
 function MatchSystemsMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
@@ -55,144 +70,24 @@ function MatchSystemsMark({ className = 'h-8 w-8' }: { className?: string }) {
   );
 }
 
-const CAPABILITIES = [
-  {
-    icon: Globe,
-    title: 'Phishing & Lookalike Domains',
-    desc: 'Monitors Certificate Transparency streams, typosquatting, and newly registered clones with headless browser DOM and visual inspection.',
-  },
-  {
-    icon: MessageSquareWarning,
-    title: 'Telegram Impersonation Radar',
-    desc: 'Detects fake support agents, mirror channels, and scam bots using official resource whitelists to eliminate noise from legitimate team handles.',
-  },
-  {
-    icon: KeyRound,
-    title: 'Credential & Stealer Intelligence',
-    desc: 'Tracks compromised employee and customer credentials without mislabeling clean corporate websites as infected infrastructure.',
-  },
-  {
-    icon: Lock,
-    title: 'Evidence Locker & Takedown Tracking',
-    desc: 'Preserves screenshots and isolated HTML snapshots for registrar abuse reports and tracks resolution across active threat queues.',
-  },
-] as const;
-
-const METRICS = [
-  {
-    value: 'Real-time',
-    label: 'Certificate Transparency & domain lookalike pipeline',
-  },
-  {
-    value: 'Multi-axis',
-    label: 'Websites, Telegram entities, darknet feeds, and stealer logs',
-  },
-  {
-    value: '< 1 min',
-    label: 'Verified critical alert delivery to Telegram and email',
-  },
-  {
-    value: 'Weekly + PDF',
-    label: 'Monday 09:00 UTC digests and executive monthly PDF reports',
-  },
-] as const;
-
-const NOTIFICATION_TABS: Record<
-  NotificationTabId,
-  {
-    label: string;
-    badge: string;
-    title: string;
-    summary: string;
-    bullets: string[];
-    previewTitle: string;
-    previewLines: string[];
-  }
-> = {
-  alerts: {
-    label: 'Instant Alerts',
-    badge: 'Real-time · Text',
-    title: 'Immediate action when a real threat appears',
-    summary:
-      'Only confirmed threats trigger instant Telegram or email notifications, keeping your incident response team focused on live attacks instead of noisy raw feeds.',
-    bullets: [
-      'Delivered to your private Telegram chat, security team group, or email',
-      'Includes masked indicator preview and one-click link to captured evidence',
-      'Toggled anytime per channel from your client portal',
-    ],
-    previewTitle: 'Critical alert: Live phishing clone',
-    previewLines: [
-      'Company: Acme Digital Assets',
-      'Indicator: acme-support-login[.]com',
-      'Action: View captured screenshot & HTML evidence ->',
-    ],
-  },
-  weekly: {
-    label: 'Weekly Digest',
-    badge: 'Mondays 09:00 UTC · Text',
-    title: 'Concise 7-day posture snapshot every Monday',
-    summary:
-      'Every Monday at 09:00 UTC, subscribed chats receive a compact executive summary of newly discovered threats, open takedowns, and resolved cases.',
-    bullets: [
-      'Consistent 09:00 UTC Monday schedule across all connected client chats',
-      'Separates new findings, active takedowns, and taken-offline resources',
-      'Zero attachment bloat - instant scan directly in Telegram or email',
-    ],
-    previewTitle: 'Weekly Security Summary',
-    previewLines: [
-      'Acme Digital Assets · Monday 09:00 UTC',
-      'New threats: 4  |  Active / In takedown: 2  |  Offline / Resolved: 7',
-      'Top evidence links included directly in message',
-    ],
-  },
-  monthly: {
-    label: 'Monthly PDF',
-    badge: 'Monthly / On Demand · PDF',
-    title: 'Board-ready PDF analytics and SLA breakdown',
-    summary:
-      'Comprehensive monthly PDF reporting for leadership, compliance teams, and presales reviews - available on schedule or on demand via your web portal and Match Systems manager.',
-    bullets: [
-      'Executive overview of threats neutralized and average time-to-takedown',
-      'Timeline trends, redacted credential exposures, and scam infrastructure notes',
-      'Available monthly or anytime on request through your Match Systems manager',
-    ],
-    previewTitle: 'Monthly Brand Protection Report (PDF)',
-    previewLines: [
-      'Period summary · Mean takedown speed & channel breakdown',
-      'Verified phishing & Telegram impersonation evidence log',
-      'Exported cleanly for management and compliance audits',
-    ],
-  },
-  portal: {
-    label: 'Web Portal',
-    badge: 'Self-Service Control',
-    title: 'One-click setup without command-line friction',
-    summary:
-      'Sign in to manage official domains, trusted Telegram handles, team access, and notification routing without memorizing bot commands.',
-    bullets: [
-      '1-click group invite link binds @matchsystems_watcher_bot cleanly',
-      'Independent toggles for alerts, weekly summaries, and email delivery',
-      'Isolated artifact viewer for safe inspection of phishing clones',
-    ],
-    previewTitle: 'Notifications · watcher.matchsystems.tech',
-    previewLines: [
-      'Critical Alerts: Enabled   |   Weekly Digest: Enabled',
-      'Connected Chats: Security SOC Group (Active)',
-      'Bot Connect Link: One-click authorization via Telegram',
-    ],
-  },
-};
-
 export default function App() {
   const [schemePref, setSchemePref] = useState<ColorSchemePreference>(() => getStoredScheme());
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
+  const [lang, setLang] = useState<Lang>(() => getStoredLang() ?? 'en');
+  const [showRuPrompt, setShowRuPrompt] = useState<boolean>(() => shouldSuggestRussian());
   const [activeTab, setActiveTab] = useState<NotificationTabId>('alerts');
 
   const resolvedTheme = resolveTheme(schemePref, systemTheme);
+  const t = COPY[lang];
 
   useEffect(() => {
     applyColorScheme(schemePref);
   }, [schemePref]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = COPY[lang].docTitle;
+  }, [lang]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -202,6 +97,12 @@ export default function App() {
     const onStorage = (e: StorageEvent) => {
       if (e.key === 'color-scheme') {
         setSchemePref(getStoredScheme());
+      } else if (e.key === 'watcher-lang') {
+        const stored = getStoredLang();
+        if (stored) {
+          setLang(stored);
+          setShowRuPrompt(false);
+        }
       }
     };
     window.addEventListener('storage', onStorage);
@@ -216,50 +117,86 @@ export default function App() {
     setSchemePref(computeNextPreference(resolvedTheme, systemTheme));
   };
 
-  const tabData = NOTIFICATION_TABS[activeTab];
+  const selectLang = (next: Lang) => {
+    setLang(next);
+    saveStoredLang(next);
+    setShowRuPrompt(false);
+  };
+
+  const handleDismissPrompt = () => {
+    dismissRussianPrompt();
+    setShowRuPrompt(false);
+  };
+
+  const tabData = t.alertsSection.tabs[activeTab];
 
   return (
     <div className="watcher-backdrop min-h-dvh text-[var(--text-ink)]">
       <div aria-hidden="true" className="scroll-progress-bar" />
 
+      {showRuPrompt ? (
+        <div className="border-b border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-4 py-2 text-xs text-[var(--text-ink)]">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+            <span className="font-medium text-[var(--brand-badge-text)]">
+              {t.ruSuggestionText}
+            </span>
+            <button
+              type="button"
+              onClick={() => selectLang('ru')}
+              className="cursor-pointer rounded-full bg-[var(--brand)] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[var(--brand-hover)]"
+            >
+              {t.ruSuggestionSwitch}
+            </button>
+            <button
+              type="button"
+              onClick={handleDismissPrompt}
+              aria-label={t.ruSuggestionCloseLabel}
+              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 text-left lg:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+            className="inline-flex min-w-0 items-center gap-2 text-left sm:gap-2.5 lg:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
           >
-            <MatchSystemsMark className="h-9 w-9 shrink-0 rounded-xl shadow-sm" />
-            <span className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-[var(--text-ink)] sm:text-base">
-                Match Systems
+            <MatchSystemsMark className="h-8 w-8 shrink-0 rounded-xl shadow-sm sm:h-9 sm:w-9" />
+            <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <span className="truncate text-sm font-bold tracking-tight text-[var(--text-ink)] sm:text-base">
+                MatchSystems
               </span>
-              <span className="rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--brand-badge-text)] uppercase">
+              <span className="rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--brand-badge-text)] uppercase sm:px-2 sm:text-[11px]">
                 Watcher
               </span>
             </span>
           </a>
 
           <nav
-            aria-label="Primary navigation"
+            aria-label={t.navAriaLabel}
             className="hidden h-10 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-xs lg:flex lg:justify-self-center"
           >
             <a
               href="#capabilities"
               className="inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
-              Capabilities
+              {t.nav.capabilities}
             </a>
             <a
               href="#workflow"
               className="inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
-              Workflow
+              {t.nav.workflow}
             </a>
             <a
               href="#alerts"
               className="inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
-              Alerts &amp; Reports
+              {t.nav.alerts}
             </a>
             <a
               href={MAIN_SITE_URL}
@@ -267,17 +204,42 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold text-[var(--text-body)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
             >
-              <span>Match Systems</span>
+              <span>{t.nav.brandSite}</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:justify-self-end">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:justify-self-end">
+            <div
+              role="group"
+              aria-label={t.langGroupAriaLabel}
+              className="inline-flex h-9 items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 text-[11px] font-bold sm:h-10 sm:text-xs"
+            >
+              {(['en', 'ru'] as const).map((code) => {
+                const active = lang === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectLang(code)}
+                    className={`h-7 cursor-pointer rounded-full px-2 uppercase transition-colors sm:h-8 sm:px-2.5 ${
+                      active
+                        ? 'bg-[var(--bg-elevated)] text-[var(--text-ink)] shadow-xs'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                );
+              })}
+            </div>
+
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-label={t.themeLabel(resolvedTheme)}
+              title={t.themeLabel(resolvedTheme)}
               className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-ink)] transition-colors hover:bg-[var(--bg-subtle-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:w-10"
             >
               {resolvedTheme === 'dark' ? (
@@ -289,10 +251,11 @@ export default function App() {
 
             <a
               href={PORTAL_URL}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--brand)] px-3.5 text-xs font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:px-5 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:gap-1.5 sm:px-5 sm:text-sm"
             >
-              <span>Open Portal</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">{t.headerCtaMobile}</span>
+              <span className="hidden sm:inline">{t.headerCtaDesktop}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -304,17 +267,15 @@ export default function App() {
           <div className="mx-auto max-w-3xl text-center">
             <div className="mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-3 py-1 text-center text-[11px] font-semibold text-[var(--brand-badge-text)] sm:gap-2 sm:px-3.5 sm:text-xs">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>24/7 External Brand, Domain &amp; Telegram Protection</span>
+              <span>{t.hero.badge}</span>
             </div>
 
             <h1 className="heading-balance text-[28px] leading-[1.15] font-extrabold tracking-tight text-[var(--text-ink)] sm:text-5xl sm:leading-[1.1]">
-              Stop phishing clones, fake support accounts, and leaked credentials early.
+              {t.hero.title}
             </h1>
 
             <p className="copy-pretty mx-auto mt-5 max-w-2xl text-sm text-[var(--text-body)] sm:text-lg">
-              Match Systems Watcher continuously scans Certificate Transparency logs, lookalike
-              domains, Telegram search, and stealer feeds - verifying real threats before they reach
-              your customers.
+              {t.hero.subtitle}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
@@ -322,14 +283,14 @@ export default function App() {
                 href={PORTAL_URL}
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-5 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:px-6"
               >
-                <span>Sign In to Watcher Portal</span>
+                <span>{t.hero.primaryCta}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <a
                 href="#alerts"
                 className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold whitespace-nowrap text-[var(--text-ink)] transition-colors hover:bg-[var(--bg-subtle)] sm:px-6"
               >
-                <span>See Alerts &amp; Reports</span>
+                <span>{t.hero.secondaryCta}</span>
               </a>
             </div>
           </div>
@@ -343,56 +304,37 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--brand)]" />
                     <span className="text-xs font-bold tracking-wide text-[var(--text-ink)] uppercase">
-                      Active Threat Queue
+                      {t.preview.queueTitle}
                     </span>
                   </div>
                   <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
-                    Isolated Evidence Ready
+                    {t.preview.queueBadge}
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3">
-                    <div className="min-w-0">
-                      <div className="break-all font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
-                        acme-wallet-connect[.]com
+                  {t.preview.rows.map((row) => (
+                    <div
+                      key={row.indicator}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="break-all font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
+                          {row.indicator}
+                        </div>
+                        <div className="mt-0.5 text-xs text-[var(--text-muted)]">{row.meta}</div>
                       </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-muted)]">
-                        Phishing Clone · Certificate Transparency + Screenshot
-                      </div>
+                      <span
+                        className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                          row.tone === 'danger'
+                            ? 'border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]'
+                            : 'border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]'
+                        }`}
+                      >
+                        {row.status}
+                      </span>
                     </div>
-                    <span className="shrink-0 rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)]">
-                      Confirmed Threat
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3">
-                    <div className="min-w-0">
-                      <div className="break-all font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
-                        @acme_support_helpbot
-                      </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-muted)]">
-                        Telegram Impersonation · Not in company whitelist
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)]">
-                      Alert Dispatched
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3">
-                    <div className="min-w-0">
-                      <div className="font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
-                        Stealer Credentials Batch (#412)
-                      </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-muted)]">
-                        Exposed Credentials · Masked in portal for review
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-[var(--ok-border)] bg-[var(--ok-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ok-text)]">
-                      Verified Clean Domain
-                    </span>
-                  </div>
+                  ))}
                 </div>
               </div>
 
@@ -403,7 +345,7 @@ export default function App() {
                     <div className="flex items-center gap-2">
                       <Send className="h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                       <span className="text-xs font-bold tracking-wide text-[var(--text-ink)] uppercase">
-                        Telegram Bot Feed
+                        {t.preview.botFeedTitle}
                       </span>
                     </div>
                     <span className="break-all font-mono text-[11px] font-medium text-[var(--text-muted)]">
@@ -414,30 +356,35 @@ export default function App() {
                   <div className="space-y-3">
                     <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs">
                       <div className="font-bold text-[var(--text-ink)]">
-                        Critical alert: Live phishing clone
+                        {t.preview.criticalTitle}
                       </div>
-                      <div className="mt-1 text-[var(--text-body)]">Acme Digital Assets</div>
+                      <div className="mt-1 text-[var(--text-body)]">{t.preview.criticalOrg}</div>
                       <div className="mt-1 break-all font-mono text-[var(--brand)]">
-                        acme-wallet-connect[.]com
+                        {t.preview.criticalIndicator}
                       </div>
                       <div className="mt-2 font-semibold text-[var(--brand)]">
-                        View incident &amp; screenshot -&gt;
+                        {t.preview.criticalLink}
                       </div>
                     </div>
 
                     <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs">
-                      <div className="font-bold text-[var(--text-ink)]">Weekly Security Summary</div>
-                      <div className="mt-1 text-[var(--text-muted)]">Mondays · 09:00 UTC</div>
-                      <div className="mt-1.5 text-[var(--text-body)]">
-                        New: 4 · Active: 2 · Offline / Resolved: 7
+                      <div className="font-bold text-[var(--text-ink)]">
+                        {t.preview.weeklyTitle}
                       </div>
+                      <div className="mt-1 text-[var(--text-muted)]">
+                        {t.preview.weeklySchedule}
+                      </div>
+                      <div className="mt-1.5 text-[var(--text-body)]">{t.preview.weeklyStats}</div>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--text-muted)]">
-                  <span>Instant setup via 1-click Telegram invite link</span>
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--ok-text)]" aria-hidden="true" />
+                  <span>{t.preview.footerNote}</span>
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0 text-[var(--ok-text)]"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
             </div>
@@ -445,7 +392,7 @@ export default function App() {
 
           {/* 4 Metric Strip */}
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {METRICS.map((m) => (
+            {t.metrics.map((m) => (
               <div
                 key={m.value}
                 className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-5 py-4"
@@ -463,20 +410,19 @@ export default function App() {
         <section id="capabilities" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
           <div className="max-w-2xl">
             <h2 className="heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
-              Full visibility across your external attack surface
+              {t.capabilitiesSection.title}
             </h2>
             <p className="copy-pretty mt-3 text-sm text-[var(--text-body)] sm:text-base">
-              Built for crypto platforms, payment providers, and high-trust digital brands that need
-              actionable signal rather than unverified noise.
+              {t.capabilitiesSection.subtitle}
             </p>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CAPABILITIES.map((item) => {
-              const Icon = item.icon;
+            {t.capabilitiesSection.items.map((item) => {
+              const Icon = CAPABILITY_ICONS[item.id];
               return (
                 <article
-                  key={item.title}
+                  key={item.id}
                   className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 transition-colors hover:border-[var(--border-strong)]"
                 >
                   <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] text-[var(--brand)]">
@@ -494,45 +440,18 @@ export default function App() {
         <section id="workflow" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-8 sm:py-16">
           <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10">
             <h2 className="heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
-              How onboarding and monitoring work
+              {t.workflowSection.title}
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
-              <div>
-                <div className="tabular-nums text-xs font-bold tracking-wider text-[var(--brand)] uppercase">
-                  Step 01
+              {t.workflowSection.steps.map((s) => (
+                <div key={s.step}>
+                  <div className="tabular-nums text-xs font-bold tracking-wider text-[var(--brand)] uppercase">
+                    {s.step}
+                  </div>
+                  <h3 className="mt-2 text-base font-bold text-[var(--text-ink)]">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">{s.desc}</p>
                 </div>
-                <h3 className="mt-2 text-base font-bold text-[var(--text-ink)]">
-                  Register Brand Footprint
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">
-                  Define official domains, brand keywords, approved social channels, and trusted
-                  Telegram handles so legitimate assets are cleanly excluded.
-                </p>
-              </div>
-              <div>
-                <div className="tabular-nums text-xs font-bold tracking-wider text-[var(--brand)] uppercase">
-                  Step 02
-                </div>
-                <h3 className="mt-2 text-base font-bold text-[var(--text-ink)]">
-                  Continuous Discovery &amp; Triage
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">
-                  Automated crawlers inspect live lookalike sites, Telegram accounts, and leak feeds,
-                  capturing evidence and scoring malice without spamming your team.
-                </p>
-              </div>
-              <div>
-                <div className="tabular-nums text-xs font-bold tracking-wider text-[var(--brand)] uppercase">
-                  Step 03
-                </div>
-                <h3 className="mt-2 text-base font-bold text-[var(--text-ink)]">
-                  Instant Alerts &amp; Reports
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-body)]">
-                  Bind your SOC Telegram group or email in one click from the portal to receive
-                  instant alerts, Monday digests, and monthly executive PDFs.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
         </section>
@@ -542,21 +461,20 @@ export default function App() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <h2 className="heading-balance text-2xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-3xl">
-                Alerts, digests, and self-service portal controls
+                {t.alertsSection.title}
               </h2>
               <p className="copy-pretty mt-3 text-sm text-[var(--text-body)] sm:text-base">
-                Every team chooses exact notification channels, schedules, and report formats from a
-                single dashboard.
+                {t.alertsSection.subtitle}
               </p>
             </div>
           </div>
 
           <div
             role="tablist"
-            aria-label="Notification modes"
+            aria-label={t.alertsSection.tabListAriaLabel}
             className="mt-7 inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5"
           >
-            {(Object.keys(NOTIFICATION_TABS) as NotificationTabId[]).map((tabId) => {
+            {(Object.keys(t.alertsSection.tabs) as NotificationTabId[]).map((tabId) => {
               const selected = activeTab === tabId;
               return (
                 <button
@@ -571,7 +489,7 @@ export default function App() {
                       : 'text-[var(--text-body)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]'
                   }`}
                 >
-                  {NOTIFICATION_TABS[tabId].label}
+                  {t.alertsSection.tabs[tabId].label}
                 </button>
               );
             })}
@@ -616,7 +534,7 @@ export default function App() {
             <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
               <div>
                 <div className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                  Sample Output
+                  {t.alertsSection.sampleOutput}
                 </div>
                 <div className="mt-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4">
                   <div className="text-sm font-bold text-[var(--text-ink)]">
@@ -624,7 +542,9 @@ export default function App() {
                   </div>
                   <div className="mt-2 space-y-1.5 font-mono text-xs text-[var(--text-body)]">
                     {tabData.previewLines.map((line) => (
-                      <div key={line}>{line}</div>
+                      <div key={line} className="break-words">
+                        {line}
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -635,7 +555,7 @@ export default function App() {
                   href={PORTAL_URL}
                   className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-hover)]"
                 >
-                  <span>Go to Watcher Portal</span>
+                  <span>{t.alertsSection.cta}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -649,19 +569,14 @@ export default function App() {
           <div className="flex items-start gap-3">
             <MatchSystemsMark className="h-9 w-9 shrink-0 rounded-xl" />
             <div>
-              <div className="text-sm font-bold text-[var(--text-ink)]">
-                Match Systems Watcher
-              </div>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                MATCH SYSTEMS CYBERSECURITY L.L.C. · I Rise Tower, 12th Floor, Office 55, Barsha
-                Heights, Dubai, UAE
-              </p>
+              <div className="text-sm font-bold text-[var(--text-ink)]">{t.footer.productName}</div>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">{t.footer.legalLine}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[var(--text-body)]">
             <a href={PORTAL_URL} className="transition-colors hover:text-[var(--brand)]">
-              Watcher Portal
+              {t.footer.portalLink}
             </a>
             <a
               href={MAIN_SITE_URL}
@@ -671,7 +586,10 @@ export default function App() {
             >
               matchsystems.com
             </a>
-            <a href="mailto:info@matchsystems.com" className="transition-colors hover:text-[var(--brand)]">
+            <a
+              href="mailto:info@matchsystems.com"
+              className="transition-colors hover:text-[var(--brand)]"
+            >
               info@matchsystems.com
             </a>
           </div>
