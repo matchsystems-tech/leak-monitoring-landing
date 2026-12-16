@@ -272,7 +272,7 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 lg:justify-self-end">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:justify-self-end">
             <button
               type="button"
               onClick={toggleTheme}
@@ -289,45 +289,45 @@ export default function App() {
 
             <a
               href={PORTAL_URL}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--brand)] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:px-5 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--brand)] px-3.5 text-xs font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:h-10 sm:px-5 sm:text-sm"
             >
               <span>Open Portal</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>
       </header>
 
-      <main id="top">
+      <main id="top" className="overflow-x-clip">
         {/* Hero */}
-        <section className="mx-auto max-w-[1240px] px-4 pt-12 pb-14 sm:px-8 sm:pt-18 sm:pb-20">
+        <section className="mx-auto max-w-[1240px] px-4 pt-10 pb-12 sm:px-8 sm:pt-18 sm:pb-20">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-3.5 py-1 text-xs font-semibold text-[var(--brand-badge-text)]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-3 py-1 text-center text-[11px] font-semibold text-[var(--brand-badge-text)] sm:gap-2 sm:px-3.5 sm:text-xs">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>24/7 External Brand, Domain &amp; Telegram Protection</span>
             </div>
 
-            <h1 className="heading-balance text-3xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-5xl sm:leading-[1.1]">
+            <h1 className="heading-balance text-[28px] leading-[1.15] font-extrabold tracking-tight text-[var(--text-ink)] sm:text-5xl sm:leading-[1.1]">
               Stop phishing clones, fake support accounts, and leaked credentials early.
             </h1>
 
-            <p className="copy-pretty mx-auto mt-5 max-w-2xl text-base text-[var(--text-body)] sm:text-lg">
+            <p className="copy-pretty mx-auto mt-5 max-w-2xl text-sm text-[var(--text-body)] sm:text-lg">
               Match Systems Watcher continuously scans Certificate Transparency logs, lookalike
               domains, Telegram search, and stealer feeds - verifying real threats before they reach
               your customers.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
               <a
                 href={PORTAL_URL}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--brand)] px-5 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[var(--brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:px-6"
               >
                 <span>Sign In to Watcher Portal</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <a
                 href="#alerts"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-6 text-sm font-semibold text-[var(--text-ink)] transition-colors hover:bg-[var(--bg-subtle)]"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold whitespace-nowrap text-[var(--text-ink)] transition-colors hover:bg-[var(--bg-subtle)] sm:px-6"
               >
                 <span>See Alerts &amp; Reports</span>
               </a>
@@ -335,13 +335,13 @@ export default function App() {
           </div>
 
           {/* Dual Studio Stage Preview */}
-          <div className="watcher-pedestal mt-12 rounded-3xl border border-[var(--border-hairline)] p-4 sm:p-7">
+          <div className="watcher-pedestal mt-10 rounded-3xl border border-[var(--border-hairline)] p-3.5 sm:mt-12 sm:p-7">
             <div className="grid gap-5 lg:grid-cols-[1.25fr_0.95fr]">
               {/* Left: Incident Console Preview */}
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 shadow-xs">
-                <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+              <div className="min-w-0 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 shadow-xs sm:p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--brand)]" />
+                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--brand)]" />
                     <span className="text-xs font-bold tracking-wide text-[var(--text-ink)] uppercase">
                       Active Threat Queue
                     </span>
@@ -353,35 +353,35 @@ export default function App() {
 
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3">
-                    <div>
-                      <div className="font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
+                    <div className="min-w-0">
+                      <div className="break-all font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
                         acme-wallet-connect[.]com
                       </div>
                       <div className="mt-0.5 text-xs text-[var(--text-muted)]">
                         Phishing Clone · Certificate Transparency + Screenshot
                       </div>
                     </div>
-                    <span className="rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)]">
+                    <span className="shrink-0 rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)]">
                       Confirmed Threat
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3">
-                    <div>
-                      <div className="font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
+                    <div className="min-w-0">
+                      <div className="break-all font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
                         @acme_support_helpbot
                       </div>
                       <div className="mt-0.5 text-xs text-[var(--text-muted)]">
                         Telegram Impersonation · Not in company whitelist
                       </div>
                     </div>
-                    <span className="rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)]">
+                    <span className="shrink-0 rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)]">
                       Alert Dispatched
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-3">
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-mono text-xs font-semibold text-[var(--text-ink)] sm:text-sm">
                         Stealer Credentials Batch (#412)
                       </div>
@@ -389,7 +389,7 @@ export default function App() {
                         Exposed Credentials · Masked in portal for review
                       </div>
                     </div>
-                    <span className="rounded-full border border-[var(--ok-border)] bg-[var(--ok-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ok-text)]">
+                    <span className="shrink-0 rounded-full border border-[var(--ok-border)] bg-[var(--ok-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ok-text)]">
                       Verified Clean Domain
                     </span>
                   </div>
@@ -397,16 +397,16 @@ export default function App() {
               </div>
 
               {/* Right: Telegram Bot Card Preview */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 shadow-xs">
+              <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 shadow-xs sm:p-5">
                 <div>
-                  <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
                     <div className="flex items-center gap-2">
-                      <Send className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
+                      <Send className="h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                       <span className="text-xs font-bold tracking-wide text-[var(--text-ink)] uppercase">
                         Telegram Bot Feed
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] font-medium text-[var(--text-muted)]">
+                    <span className="break-all font-mono text-[11px] font-medium text-[var(--text-muted)]">
                       @matchsystems_watcher_bot
                     </span>
                   </div>
@@ -417,7 +417,7 @@ export default function App() {
                         Critical alert: Live phishing clone
                       </div>
                       <div className="mt-1 text-[var(--text-body)]">Acme Digital Assets</div>
-                      <div className="mt-1 font-mono text-[var(--brand)]">
+                      <div className="mt-1 break-all font-mono text-[var(--brand)]">
                         acme-wallet-connect[.]com
                       </div>
                       <div className="mt-2 font-semibold text-[var(--brand)]">
@@ -581,7 +581,7 @@ export default function App() {
             role="tabpanel"
             className="mt-5 grid gap-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 lg:grid-cols-[1.15fr_0.85fr] lg:p-8"
           >
-            <div>
+            <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-badge-border)] bg-[var(--brand-badge-bg)] px-3 py-1 text-xs font-semibold text-[var(--brand-badge-text)]">
                 {activeTab === 'monthly' ? (
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -613,7 +613,7 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+            <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
               <div>
                 <div className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                   Sample Output
