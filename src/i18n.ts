@@ -184,7 +184,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           tone: 'danger',
         },
         {
-          indicator: '@acme_support_helpbot',
+          indicator: '[@]acme_support_helpbot',
           meta: 'Telegram Impersonation · Not in company whitelist',
           status: 'Alert Dispatched',
           tone: 'danger',
@@ -439,7 +439,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           tone: 'danger',
         },
         {
-          indicator: '@acme_support_helpbot',
+          indicator: '[@]acme_support_helpbot',
           meta: 'Фейк в Telegram · Нет в белом списке компании',
           status: 'Алерт отправлен',
           tone: 'danger',
